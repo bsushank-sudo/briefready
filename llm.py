@@ -51,6 +51,8 @@ def analyse(text):
         raise ValueError(f"Message must be {MAX_CHARS:,} characters or fewer.")
 
     # Reads GEMINI_API_KEY from the environment; never store or log client text.
+    if not (os.environ.get("GEMINI_API_KEY") or "").strip():
+        raise RuntimeError("GEMINI_API_KEY is not configured.")
     client = genai.Client()
     interaction = client.interactions.create(
         model=MODEL,
