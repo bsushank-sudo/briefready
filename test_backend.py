@@ -1,5 +1,8 @@
 import json
+import os
+from pathlib import Path
 import sys
+import tempfile
 import types
 import unittest
 
@@ -13,9 +16,11 @@ except ImportError:
     sys.modules["google"] = fake_google
     sys.modules["google.genai"] = fake_genai
 
+_USING_STUB_FLASK = False
 try:
     import flask as _real_flask  # noqa: F401
 except ImportError:
+    _USING_STUB_FLASK = True
     fake_flask = types.ModuleType("flask")
 
     class _FakeLogger:
@@ -85,6 +90,8 @@ class BackendContractTests(unittest.TestCase):
         _FakeClient.last_call = None
         _FakeClient.output_text = ""
         self._orig_client = getattr(llm.genai, "Client", None)
+        self._orig_api_key = os.environ.get("GEMINI_API_KEY")
+        os.environ["GEMINI_API_KEY"] = "test-dummy-key"
         llm.genai.Client = _FakeClient
         if hasattr(app_mod.app.logger, "messages"):
             app_mod.app.logger.messages.clear()
@@ -92,6 +99,10 @@ class BackendContractTests(unittest.TestCase):
     def tearDown(self):
         if self._orig_client is not None:
             llm.genai.Client = self._orig_client
+        if self._orig_api_key is None:
+            os.environ.pop("GEMINI_API_KEY", None)
+        else:
+            os.environ["GEMINI_API_KEY"] = self._orig_api_key
 
     def test_fields_and_labels_match_across_modules(self):
         self.assertEqual(rules.FIELDS, verify_mod.FIELDS)
@@ -213,11 +224,94 @@ class BackendContractTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             llm.analyse("Build a website")
 
+    def test_placeholder_api_key_rejected(self):
+        orig = os.environ.get("GEMINI_API_KEY")
+        try:
+            for placeholder in ("YOUR_GEMINI_API_KEY_HERE", "your_gemini_api_key_here"):
+                os.environ["GEMINI_API_KEY"] = placeholder
+                with self.assertRaises(RuntimeError) as ctx:
+                    llm.analyse("Build a website")
+                self.assertIn("not configured", str(ctx.exception))
+        finally:
+            if orig is None:
+                os.environ.pop("GEMINI_API_KEY", None)
+            else:
+                os.environ["GEMINI_API_KEY"] = orig
+
+    def test_redaction_masks_private_info_and_keeps_project_details(self):
+        sample = (
+            "Email alice.smith+tag@example.co.uk or call +91 98765 43210. "
+            "See https://example.com/brief?id=1. Key sk-1234567890abcdef. "
+            "Launch 2026-01-15 with 5 pages for $50k. No online payments needed."
+        )
+        redacted = llm.redact_private_info(sample)
+        self.assertNotIn("alice.smith+tag@example.co.uk", redacted)
+        self.assertNotIn("98765 43210", redacted)
+        self.assertNotIn("https://example.com/brief?id=1", redacted)
+        self.assertNotIn("sk-1234567890abcdef", redacted)
+        self.assertIn("[EMAIL]", redacted)
+        self.assertIn("[PHONE]", redacted)
+        self.assertIn("[URL].", redacted)
+        self.assertIn("[SECRET]", redacted)
+        self.assertIn("2026-01-15", redacted)
+        self.assertIn("5 pages", redacted)
+        self.assertIn("$50k", redacted)
+        self.assertIn("No online payments needed", redacted)
+
+        # Ensure analyse() sends redacted text and verify() rejects placeholder quotes.
+        _FakeClient.output_text = json.dumps({
+            "items": [{"field": "content owner", "label": "Confirmed", "quote": "[EMAIL]"}]
+        })
+        raw = llm.analyse(sample)
+        self.assertNotIn("alice.smith+tag@example.co.uk", _FakeClient.last_call["input"])
+        self.assertIn("[EMAIL]", _FakeClient.last_call["input"])
+        checked = verify_mod.verify(raw, sample)
+        self.assertEqual(questions_mod.brief(checked)["content owner"], "To be confirmed")
+
+    def test_load_env_file_sets_defaults_without_overriding(self):
+        fd, path = tempfile.mkstemp(suffix=".env")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write("# comment\n\n")
+                fh.write("BRIEFREADY_TEST_A='from_file'\n")
+                fh.write('BRIEFREADY_TEST_B="from_file"\n')
+                fh.write("BRIEFREADY_TEST_C=from_file\n")
+            os.environ["BRIEFREADY_TEST_C"] = "from_env"
+            os.environ.pop("BRIEFREADY_TEST_A", None)
+            os.environ.pop("BRIEFREADY_TEST_B", None)
+            llm._load_env_file(Path(path))
+            self.assertEqual(os.environ.get("BRIEFREADY_TEST_A"), "from_file")
+            self.assertEqual(os.environ.get("BRIEFREADY_TEST_B"), "from_file")
+            self.assertEqual(os.environ.get("BRIEFREADY_TEST_C"), "from_env")
+        finally:
+            for key in ("BRIEFREADY_TEST_A", "BRIEFREADY_TEST_B", "BRIEFREADY_TEST_C"):
+                os.environ.pop(key, None)
+            if os.path.exists(path):
+                os.remove(path)
+
+    def test_frontend_wired_to_backend_without_innerhtml(self):
+        repo = os.path.dirname(os.path.abspath(__file__))
+        with open(os.path.join(repo, "static", "script.js"), "r", encoding="utf-8") as fh:
+            js = fh.read()
+        self.assertIn('fetch("/analyse"', js)
+        self.assertNotIn("innerHTML", js)
+
+        for name in ("index.html", "workspace.html", "features.html", "about.html"):
+            with open(os.path.join(repo, "templates", name), "r", encoding="utf-8") as fh:
+                html = fh.read()
+            self.assertIn("url_for('static', filename='style.css')", html)
+            if name == "workspace.html":
+                self.assertIn("url_for('static', filename='script.js')", html)
+                self.assertIn("Google Gemini", html)
+
     def test_app_routes_errors_and_safe_logging(self):
-        if not hasattr(app_mod.request, "payload"):
+        if not _USING_STUB_FLASK:
             self.skipTest("Skipping stub-only Flask route test when real Flask is installed")
 
         self.assertEqual(app_mod.home(), "RENDER:index.html")
+        self.assertEqual(app_mod.workspace(), "RENDER:workspace.html")
+        self.assertEqual(app_mod.features(), "RENDER:features.html")
+        self.assertEqual(app_mod.about(), "RENDER:about.html")
 
         _FakeClient.output_text = json.dumps(rules.EXAMPLE_OUTPUT)
         app_mod.request.payload = {"text": rules.EXAMPLE_INPUT}
