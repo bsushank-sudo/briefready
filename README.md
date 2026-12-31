@@ -60,8 +60,8 @@ Copy `.env.example` to `.env` (gitignored) and add your Gemini API key—or set 
 
 ```text
 GEMINI_API_KEY=your_gemini_api_key_here
-# Optional (defaults to gemini-helium):
-# GEMINI_MODEL=gemini-helium
+# Optional (defaults to gemini-3.5-flash-lite):
+# GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Run the Flask app:
@@ -86,7 +86,7 @@ Install dependencies from `requirements.txt` (includes `gunicorn`) and use this 
 gunicorn app:app
 ```
 
-Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, defaulting to `gemini-helium`) in your host's environment variables.
+Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, defaulting to `gemini-3.5-flash-lite`) in your host's environment variables.
 
 ## Live Demo
 
@@ -126,7 +126,7 @@ We moved from Next.js to Python and Flask with HTML, CSS and JavaScript, so the 
 | `.env` loading & PII redaction | URLs, emails, 10+ digit phones (`+91 98765 43210`), and key prefixes masked; `5 pages`, `2026-01-15`, `$50k` kept; placeholder quotes rejected by `verify.py` | Pass (`test_redaction_masks_private_info_and_keeps_project_details`, `test_load_env_file_sets_defaults_without_overriding`) | Pass (`13 / 13` redaction checks + spy confirmed `store=False` and redacted input) |
 | Frontend wiring & safety | `fetch("/analyse"`, zero `innerHTML`, `url_for('static', ...)`, Google Gemini privacy notice | Pass (`test_frontend_wired_to_backend_without_innerhtml`) | Pass (routes & assets `200 OK`) |
 
-**Model & remaining verification note:** `origin/main` (`2d9e7b7`) currently defaults `GEMINI_MODEL` to `gemini-helium`, which timed out on Tests 2 and 3 in live runs, while `gemini-3.5-flash-lite` passed all 4 tests in `2.3s–5.0s` via `bench_live.py`. Re-running `POST /analyse` end-to-end after switching the default model in `llm.py` to `gemini-3.5-flash-lite` (and pushing that change to `main`) is still pending.
+**Model & remaining verification note:** `llm.py` now defaults `GEMINI_MODEL` to `gemini-3.5-flash-lite` (passed all 4 live tests in `2.3s–5.0s` via `bench_live.py`, replacing `gemini-helium` which timed out on Tests 2 and 3). Re-running `POST /analyse` end-to-end with the new default on a Python 3.11+ runtime with a live `GEMINI_API_KEY` is still pending.
 
 
 ### Human user feedback

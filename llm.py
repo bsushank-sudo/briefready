@@ -28,7 +28,7 @@ def _load_env_file(path=ENV_PATH):
 _load_env_file()
 
 MAX_CHARS = 5000
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-helium")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 _PLACEHOLDER_KEYS = {"your_gemini_api_key_here"}
 
 _URL_RE = re.compile(r"https?://[^\s<>'\"\]]+[^\s<>'\"\].,;:!?)]|https?://[^\s<>'\"\].,;:!?)]")
