@@ -100,9 +100,9 @@ We moved from Next.js to Python and Flask with HTML, CSS and JavaScript, so the 
 
 ## Three Improvements for Round 3
 
-1. A word-list fallback when Gemini is unavailable.
-2. Rate limiting on `/analyse`.
-3. Clicking an item highlights its quote in the original request.
+1. Update the brief from the client's reply: paste their answers, and settled items move to Confirmed with quotes, while conflicts show as Unclear.
+2. Checklists by project type: website, app and design requests get their own missing decisions and questions.
+3. Works when Gemini is unavailable: a rule-based mode flags vague words and still provides a checklist and questions.
 
 ## User Testing
 
