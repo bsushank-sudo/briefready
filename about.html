@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — About</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="navbar" aria-label="Primary navigation">
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <span class="logo-mark" aria-hidden="true">BR</span>
+        <span>BriefReady</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="workspace.html" class="nav-link">Workspace</a>
+        <a href="features.html" class="nav-link">Features</a>
+        <a href="about.html" class="nav-link nav-link--active">About</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-wrapper">
+    <header class="page-intro">
+      <h1 class="page-title">About BriefReady &amp; Team Workflow</h1>
+      <p class="page-subtitle">
+        Built for freelancers and small teams to clarify project scope before writing code—no external integrations required.
+      </p>
+    </header>
+
+    <section aria-labelledby="workflow-title">
+      <h2 id="workflow-title" class="section-heading">How the data moves (backend and AI)</h2>
+
+      <div class="workflow-grid">
+        <article class="workflow-card workflow-card--purple">
+          <h3 class="workflow-fn">Step A &rarr; <code>analyse(text)</code></h3>
+          <p class="workflow-desc">
+            Sends text to the model. Returns a list: field, label, and quote.
+          </p>
+        </article>
+
+        <article class="workflow-card workflow-card--teal">
+          <h3 class="workflow-fn">Step B &rarr; <code>verify(items, text)</code></h3>
+          <p class="workflow-desc">
+            Quote not in text? Not Confirmed. Flags vague words and instruction-like lines.
+          </p>
+        </article>
+
+        <article class="workflow-card workflow-card--amber">
+          <h3 class="workflow-fn">Step C &rarr; <code>questions(items)</code></h3>
+          <p class="workflow-desc">
+            One question per Unclear or Missing item, most blocking first, five shown.
+          </p>
+        </article>
+
+        <article class="workflow-card workflow-card--blue">
+          <h3 class="workflow-fn">Step D &rarr; <code>show and edit</code></h3>
+          <p class="workflow-desc">
+            Displays results. Brief uses Confirmed only; the rest says To be confirmed.
+          </p>
+        </article>
+      </div>
+
+      <div class="code-banner" role="region" aria-label="Shared item format">
+        <span class="code-banner-label">Shared item format:</span>
+        <pre class="code-banner-snippet"><code>{"field": "Visual style", "label": "Unclear", "quote": "modern"}</code></pre>
+        <span class="code-banner-note">(Missing items use <code>"quote": ""</code>)</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p><strong>BriefReady</strong> · Turn unclear project requests into clear project plans.</p>
+  </footer>
+</body>
+</html>
