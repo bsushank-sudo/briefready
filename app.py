@@ -14,7 +14,12 @@ def home():
 @app.post("/analyse")
 def run():
     try:
-        text = request.json["text"].strip()
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+            raise ValueError("Please provide a client request to analyse.")
+        text = data["text"].strip()
+        if not text:
+            raise ValueError("Please paste a client request first.")
         items = verify(analyse(text), text)
         return jsonify(items=items, brief=brief(items), questions=questions(items))
     except ValueError as e:
