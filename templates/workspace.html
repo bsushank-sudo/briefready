@@ -4,21 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BriefReady — Workspace</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
   <nav class="navbar" aria-label="Primary navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-logo">
+      <a href="/" class="nav-logo">
         <span class="logo-mark" aria-hidden="true">BR</span>
         <span>BriefReady</span>
       </a>
 
       <div class="nav-links">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="workspace.html" class="nav-link nav-link--active">Workspace</a>
-        <a href="features.html" class="nav-link">Features</a>
-        <a href="about.html" class="nav-link">About</a>
+        <a href="/" class="nav-link">Home</a>
+        <a href="/workspace.html" class="nav-link nav-link--active">Workspace</a>
+        <a href="/features.html" class="nav-link">Features</a>
+        <a href="/about.html" class="nav-link">About</a>
       </div>
     </div>
   </nav>
@@ -53,6 +53,7 @@
             id="client-request-input"
             class="request-textarea"
             rows="6"
+            maxlength="5000"
             placeholder="I need a modern e-commerce website for my clothing business. It should have product listings and a shopping cart. Complete it ASAP."
           ></textarea>
 
@@ -66,7 +67,7 @@
           </div>
 
           <p class="privacy-notice">
-            Don't paste names, contacts or secrets. Text is checked locally in this prototype; live AI mode connects to an AI provider.
+            A live AI model (Google Gemini) analyses your request. Leave out private details.
           </p>
 
           <div class="highlight-box" aria-live="polite">
@@ -155,6 +156,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="script.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>

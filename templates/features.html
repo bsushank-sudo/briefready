@@ -4,21 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BriefReady — Features</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
   <nav class="navbar" aria-label="Primary navigation">
     <div class="nav-inner">
-      <a href="index.html" class="nav-logo">
+      <a href="/" class="nav-logo">
         <span class="logo-mark" aria-hidden="true">BR</span>
         <span>BriefReady</span>
       </a>
 
       <div class="nav-links">
-        <a href="index.html" class="nav-link">Home</a>
-        <a href="workspace.html" class="nav-link">Workspace</a>
-        <a href="features.html" class="nav-link nav-link--active">Features</a>
-        <a href="about.html" class="nav-link">About</a>
+        <a href="/" class="nav-link">Home</a>
+        <a href="/workspace.html" class="nav-link">Workspace</a>
+        <a href="/features.html" class="nav-link nav-link--active">Features</a>
+        <a href="/about.html" class="nav-link">About</a>
       </div>
     </div>
   </nav>
@@ -71,7 +71,7 @@
         <h3>Ready to test it on a client message?</h3>
         <p>Try our preloaded e-commerce example or paste your own request in the workspace.</p>
       </div>
-      <a href="workspace.html" class="btn btn-primary">Open Workspace &rarr;</a>
+      <a href="/workspace.html" class="btn btn-primary">Open Workspace &rarr;</a>
     </section>
   </main>
 
