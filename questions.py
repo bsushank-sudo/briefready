@@ -33,9 +33,15 @@ def questions(items, limit=5):
 def brief(items):
     lines = {}
     for field in QUESTIONS:
-        confirmed = [
+        has_unclear = any(
+            i["field"] == field and i["label"] == "Unclear" for i in items
+        )
+        if has_unclear:
+            lines[field] = "To be confirmed"
+            continue
+        confirmed = list(dict.fromkeys(
             i["quote"] for i in items
             if i["field"] == field and i["label"] == "Confirmed"
-        ]
+        ))
         lines[field] = "; ".join(confirmed) or "To be confirmed"
     return lines
