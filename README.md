@@ -45,7 +45,7 @@ briefready/
 | Member | Files | Contribution |
 |--------|-------|--------------|
 | **K.Hemanth** | `llm.py`, `rules.py`, `app.py` | Gemini Interactions API integration, `.env` loading, PII redaction, extraction and anti-hallucination prompt rules, and Flask backend setup |
-| **B.Sushank** | `verify.py`, `questions.py`, `app.py`, `test_backend.py`, `.env.example`, `requirements.txt`, `README.md` | Quote verification, vague-word, negation, and prompt-injection checks, brief and follow-up question generation, `app.py` request validation hardening, offline test suite, and project documentation |
+| **B.Sushank** | `verify.py`, `questions.py`, `app.py`, `llm.py`, `test_backend.py`, `.env.example`, `requirements.txt`, `README.md` | Quote verification, vague-word, negation, and prompt-injection checks, brief and follow-up question generation, `app.py` request validation hardening, switching default model to `gemini-3.5-flash-lite`, offline test suite (14 checks incl. real-Flask `LocalProxy` fix), Vercel deployment, and project documentation |
 | **K.Thanushka** | `templates/`, `static/` | Multi-page frontend UI (`index`, `workspace`, `features`, `about`), styling, example loaders, editable brief/checklist, copy/download interactions, and safe DOM rendering wired to `POST /analyse` |
 
 ## Setup
@@ -90,7 +90,9 @@ Set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, defaulting to `gemini-3.5-f
 
 ## Live Demo
 
-<your link>
+https://briefready-nu-neon.vercel.app
+
+*(Deployed on Vercel with auto-detected Flask framework. Add `GEMINI_API_KEY` in Vercel Project Settings → Environment Variables and redeploy for live Gemini analysis on the hosted URL.)*
 
 ## Change from Round 1 Plan
 
@@ -108,10 +110,11 @@ We moved from Next.js to Python and Flask with HTML, CSS and JavaScript, so the 
 
 ### Automated checks executed
 
-- `python -m unittest -v test_backend.py`: **14 / 14 passed** (`0.014s`; also fixed a `LocalProxy` skip check so the suite runs cleanly when real Flask is installed, plus placeholder-`.env` isolation)
+- `python -m unittest -v test_backend.py`: **14 / 14 passed** (`0.024s`; includes real-Flask `LocalProxy` skip check and placeholder-`.env` isolation)
 - `node --check static/script.js`: **passed** (exit code `0`)
 - Dynamic CSS class check (`static/style.css`): **8 / 8** classes used by `static/script.js` verified present
 - Live Flask routes (`python app.py` on `127.0.0.1:5000`): `GET /`, `/index.html`, `/workspace.html`, `/features.html`, `/about.html`, `/static/style.css`, and `/static/script.js` all returned **`200 OK`**; `MAX_CONTENT_LENGTH` confirmed at `65536` (64 KB)
+- Live Vercel deployment (`https://briefready-nu-neon.vercel.app`, `dpl_GwXA5uT2NXSmSkcqsfTKCYyKCD58`): `GET /`, `/workspace.html`, `/features.html`, `/about.html`, `/static/style.css`, and `/static/script.js` all returned **`200 OK`**; `POST /analyse` (empty) returned **`400`** `{"error":"Please paste a client request first."}`; `POST /analyse` (without `GEMINI_API_KEY` configured on Vercel) returned safe **`500`** `{"error":"Could not analyse. Try again."}`
 
 ### Test matrix (offline + live Gemini API)
 
