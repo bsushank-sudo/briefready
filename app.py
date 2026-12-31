@@ -4,11 +4,29 @@ from verify import verify
 from questions import questions, brief
 
 app = Flask(__name__)
+if hasattr(app, "config"):
+    app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
 
 
 @app.get("/")
+@app.get("/index.html")
 def home():
     return render_template("index.html")
+
+
+@app.get("/workspace.html")
+def workspace():
+    return render_template("workspace.html")
+
+
+@app.get("/features.html")
+def features():
+    return render_template("features.html")
+
+
+@app.get("/about.html")
+def about():
+    return render_template("about.html")
 
 
 @app.post("/analyse")
