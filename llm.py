@@ -68,4 +68,6 @@ def analyse(text):
         raise RuntimeError("AI returned an empty response.")
 
     data = json.loads(interaction.output_text)
+    if not isinstance(data, dict):
+        raise RuntimeError("AI response must be a JSON object.")
     return _validate_items(data.get("items"))
